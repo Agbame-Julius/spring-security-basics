@@ -6,11 +6,11 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
 @Configuration
 public class Config {
@@ -22,12 +22,16 @@ public class Config {
 
     @Bean
     SecurityFilterChain configure(HttpSecurity http) throws Exception{
-       return http.httpBasic(Customizer.withDefaults())
+        //adding filters to the chain
+       return http.addFilterBefore(
+               new RequestValidationFilter(), BasicAuthenticationFilter.class)
+               .addFilterAfter(
+                       new AuthenticationLoggingFilter(), BasicAuthenticationFilter.class)
 
-               .authenticationProvider(authenticationProvider)
+//               .authenticationProvider(authenticationProvider)
                .authorizeHttpRequests(c -> c.requestMatchers("/admin").hasAuthority("admin"))
                .authorizeHttpRequests(
-                       c -> c.anyRequest().authenticated())
+                       c -> c.anyRequest().permitAll())
                .build();
     }
 
